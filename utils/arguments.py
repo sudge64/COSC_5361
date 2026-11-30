@@ -2,8 +2,11 @@ import argparse
 
 def set_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--train', action='store_true',
-                        help='Run training')
+    parser.add_argument(
+        '--train',
+        action='store_true',
+        help='Run training'
+    )
     parser.add_argument(
         "--epochs",
         type=int,
@@ -89,5 +92,16 @@ def set_args():
         type=float,
         help="Momentum to use (Recommended: 0).",
     )
-    parser.add_argument('--image', type=str, default=None, help='Path to a single image for inference')
+    parser.add_argument(
+        '--image',
+        type=str,
+        default=None,
+        help='Path to a single image for inference'
+    )
+    parser.add_argument(
+        '--hybrid',
+        action='store_true',
+        help='Use CNN-Transformer Hybrid model'
+    )
     return parser.parse_args()
+

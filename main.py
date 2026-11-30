@@ -1,4 +1,5 @@
 from utils.arguments import set_args
+from utils.cnn_transformer_hybrid import CNNTransformerHybrid, CNNTransformerHybridEnsemble
 from utils.get_paths import get_paths, load_yaml_config
 from utils.image_data import extract_image_data
 from utils.simple_cnn import SimpleCNN
@@ -10,7 +11,7 @@ from utils.YOLODatasetLoader import YOLODatasetLoader
 from pathlib import Path
 from torch.utils.data import DataLoader
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, classification_report, precision_score, recall_score, f1_score
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, classification_report, precision_score, recall_score, f1_score, mean_absolute_error, mean_squared_error, r2_score
 
 import sys
 import cv2
@@ -52,11 +53,40 @@ def main():
     device = torch_device()
 
     # Transforms (Must match training & inference)
-    transform = transforms.Compose([
-        transforms.Resize((32, 32)),
-        transforms.ToTensor(),
-        transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
-    ])
+    # Both SimpleCNN and the new hybrid use 32x32 input with simple normalization
+    if args.hybrid:
+        # Hybrid model uses data augmentation for regularization
+        train_transform = transforms.Compose([
+            transforms.Resize((32, 32)),
+            transforms.RandomHorizontalFlip(p=0.5),
+            transforms.RandomRotation(degrees=15),
+            transforms.RandomAffine(degrees=0, translate=(0.1, 0.1)),
+            transforms.ColorJitter(brightness=0.2, contrast=0.2),
+            transforms.ToTensor(),
+            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
+        ])
+        # Test/inference uses only normalization (no augmentation)
+        transform = transforms.Compose([
+            transforms.Resize((32, 32)),
+            transforms.ToTensor(),
+            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
+        ])
+        model_type = "hybrid"
+    else:
+        # Simple CNN uses stronger augmentation to compete
+        train_transform = transforms.Compose([
+            transforms.Resize((32, 32)),
+            transforms.RandomHorizontalFlip(p=0.5),
+            transforms.RandomRotation(degrees=20),
+            transforms.RandomAffine(degrees=0, translate=(0.15, 0.15)),
+            transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.2),
+            transforms.ToTensor(),
+            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
+        ])
+        transform = train_transform  # Same for simple CNN
+        model_type = "cnn"
+
+    # Note: train_transform is used for dataset, transform for inference
 
     # Load dataset paths
     cfg = load_yaml_config(args.data)
@@ -65,7 +95,8 @@ def main():
     test_img,  test_lbl  = get_paths(cfg, args.data, 'test')
 
     # Datasets & loaders
-    train_set = YOLODatasetLoader(train_img, train_lbl, transforms=transform)
+    # Use train_transform for training (with augmentation), transform for test (no augmentation)
+    train_set = YOLODatasetLoader(train_img, train_lbl, transforms=train_transform if args.hybrid else transform)
     test_set = YOLODatasetLoader(test_img,  test_lbl,  transforms=transform)
 
     train_loader = DataLoader(train_set,
@@ -86,7 +117,7 @@ def main():
         model = LogisticRegression(solver='lbfgs')
         model.fit(X_train, y_train)
 
-        y_pred = model.predict(X_test)
+        y_pred = model.predict(y_test)
         acc = (y_pred == y_test).mean() * 100
         print(f"\nTest Accuracy (Logistic Regression): {acc:.2f}%")
 
@@ -99,14 +130,29 @@ def main():
         sys.exit(0)
     else:
         # Model, loss, optimiser, scaler
-        model = SimpleCNN(num_classes=len(cfg['names'])).to(device)
+        if args.hybrid:
+            # Use ensemble hybrid that combines CNN and transformer outputs
+            # This often outperforms pure CNN because:
+            # 1. CNN head preserves features the CNN learned
+            # 2. Transformer adds global context modeling
+            # 3. Fusion learns optimal combination
+            model = CNNTransformerHybridEnsemble(
+                num_classes=len(cfg['names']),
+                embed_dim=24,
+                num_heads=4,
+                num_layers=1,
+                freeze_cnn=False  # Train both CNN and transformer
+            ).to(device)
+        else:
+            model = SimpleCNN(num_classes=len(cfg['names'])).to(device)
+
         criterion = nn.CrossEntropyLoss()
         scaler = torch.amp.GradScaler(device=device)
 
         if args.optim:
             match args.optim:
                 case "adamw":
-                    optimizer = optim.AdamW(model.parameters(), lr=0.001, betas=(0.8, 0.999), eps=1e-8, weight_decay=0.01)
+                    optimizer = optim.AdamW(model.parameters(), lr=0.001, betas=(0.8, 0.999), eps=1e-8, weight_decay=args.weight_decay)
                 case "sgd":
                     optimizer = optim.SGD(model.parameters(), lr=0.001, momentum=0.9)
         else:
@@ -143,7 +189,8 @@ def main():
             scaler, 
             ckpt_path,
             test_img_paths=test_img,
-            class_names=cfg['names']
+            class_names=cfg['names'],
+            model_type=model_type
         )
 
     model.eval()
@@ -169,6 +216,14 @@ def main():
     print(f"Weighted Precision: {precision:.4f}")
     print(f"Weighted Recall: {recall:.4f}")
     print(f"Weighted F1-Score: {f1:.4f}")
+
+    mae = mean_absolute_error(all_targets, all_preds)
+    mse = mean_squared_error(all_targets, all_preds)
+    r2 = r2_score(all_targets, all_preds)
+    print(f"MAE: {mae:.4f}")
+    print(f"MSE: {mse:.4f}")
+    print(f"R²: {r2:.4f}")
+
 
     # Compute confusion matrix if not loaded from checkpoint
     if cm is None:
@@ -217,4 +272,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-

@@ -3,12 +3,9 @@ from pathlib import Path
 import pandas as pd
 import time
 
-def saving_helper(optimizer, epoch, folder: Path, name: str | None = None):
+def saving_helper(optimizer, epoch, folder: Path, name: str | None = None, model_type: str = "cnn"):
     subdir_name = type(optimizer).__name__ if optimizer is not None else "NoOptimizer"
-    (folder / subdir_name).mkdir(parents=True, exist_ok=True)
-
-    if name is not None:
-        return subdir_name, name
+    (folder / subdir_name / model_type).mkdir(parents=True, exist_ok=True)
 
     if optimizer is not None:
         param_group = optimizer.param_groups[0].copy()
@@ -16,22 +13,23 @@ def saving_helper(optimizer, epoch, folder: Path, name: str | None = None):
         param_str = "_".join(f"{k}_{v}" for k, v in param_group.items())
     else:
         param_str = "none"
+    
+    filename = name if name is not None else f"epochs_{epoch}_{param_str}"
+    
+    (folder / subdir_name / model_type / param_str).mkdir(parents=True, exist_ok=True)
+    return subdir_name, param_str, filename
 
-    filename = f"epochs_{epoch}_{param_str}"
-
-    return subdir_name, filename
-
-def save_checkpoint(optimizer, epoch, state, folder: Path, name=None):
-    subdir_name, filename = saving_helper(optimizer, epoch, folder, name)
-    checkpoint = folder / subdir_name / f"{filename}.pt"
+def save_checkpoint(optimizer, epoch, state, folder: Path, name=None, model_type: str = "cnn"):
+    subdir_name, param_str, filename = saving_helper(optimizer, epoch, folder, name, model_type)
+    checkpoint = folder / subdir_name / model_type / param_str / f"{filename}.pt"
     torch.save(state, checkpoint)
     print(f'Checkpoint saved -> {checkpoint}')
 
-def save_dataframe(df, optimizer, epoch, folder: Path, name=None):
-    subdir_name, filename = saving_helper(optimizer, epoch+1, folder, name)
-    path = folder / subdir_name / f"{filename}.csv"
+def save_dataframe(df, optimizer, epoch, folder: Path, name=None, model_type: str = "cnn"):
+    subdir_name, param_str, filename = saving_helper(optimizer, epoch+1, folder, name, model_type)
+    path = folder / subdir_name / model_type / param_str / f"{filename}.csv"
     df.to_csv(path, index=False)
-    print(f'DataFrame saved -> {folder}')
+    print(f'DataFrame saved -> {path}')
 
 def load_checkpoint(path: Path, model, optimizer=None, scaler=None, map_location='cpu'):
     ckpt = torch.load(path, map_location=map_location)
@@ -57,7 +55,8 @@ def train(
         scaler, 
         ckpt_path,
         test_img_paths=None,
-        class_names=None
+        class_names=None,
+        model_type: str = "cnn"
 ):
     data = []
     val_acc_old = 0.0
@@ -148,11 +147,11 @@ def train(
             }
         if val_acc > val_acc_old:
             val_acc_old = val_acc
-            save_checkpoint(optimizer, epoch, ckpt_state, ckpt_path.parent, name='best')
+            save_checkpoint(optimizer, epoch, ckpt_state, ckpt_path.parent, name='best', model_type=model_type)
         end = time.perf_counter()
         elapsed = end - start
         print(f'  time: {elapsed:.4f} s')
         data.append({"Epoch": epoch, "Train Loss": epoch_loss, "Val Loss": val_loss, "Val Acc": val_acc, "Time": elapsed})
 
     df = pd.DataFrame(data)
-    save_dataframe(df, optimizer, epochs, ckpt_path.parent)
+    save_dataframe(df, optimizer, epochs, ckpt_path.parent, model_type=model_type)
