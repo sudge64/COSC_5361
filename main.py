@@ -37,14 +37,16 @@ def print_confusion_matrix(cm, class_names):
             row += f"{cm[i][j]:>{col_width}}"
         print(row)
 
-def plot_confusion_matrix_heatmap(cm, class_names):
+def plot_confusion_matrix_heatmap(cm, class_names, filename):
     """Displays the confusion matrix as a color-coded heatmap."""
     fig, ax = plt.subplots(figsize=(8, 6))
     display = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=class_names)
     display.plot(ax=ax, cmap='Blues', colorbar=True, values_format='d')
     plt.title('Confusion Matrix Heatmap')
     plt.tight_layout()
-    plt.show()
+    #plt.show()
+    plt.savefig(filename)
+    plt.close()
 
 # Main
 def main():
@@ -125,7 +127,7 @@ def main():
         
         cm = confusion_matrix(y_test, y_pred)
         print_confusion_matrix(cm, cfg['names'])
-        plot_confusion_matrix_heatmap(cm, cfg['names'])
+        plot_confusion_matrix_heatmap(cm, cfg['names'], f"confusion_matrices/cm_ml_{args.epochs}.png")
         
         sys.exit(0)
     else:
@@ -231,7 +233,7 @@ def main():
         
     # Display results
     print_confusion_matrix(cm, cfg['names'])
-    plot_confusion_matrix_heatmap(cm, cfg['names'])
+    plot_confusion_matrix_heatmap(cm, cfg['names'], f"confusion_matrices/cm_{model_type}_{args.epochs}.png")
 
     # BATCH INFERENCE FROM DIRECTORY
     if getattr(args, 'image', None) is not None:

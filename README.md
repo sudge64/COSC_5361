@@ -423,80 +423,96 @@ LAST - 0.001 Weight Decay
 CNN - 50 - 0.01 Weight Decay
 
 ```
-Test accuracy: 57.53%
-Weighted Precision: 0.6100
-Weighted Recall: 0.5753
-Weighted F1-Score: 0.5763
-MAE: 0.5215
-MSE: 0.7151
-R²: -0.0173
+Test accuracy: 53.76%
+Weighted Precision: 0.5533
+Weighted Recall: 0.5376
+Weighted F1-Score: 0.5377
+MAE: 0.6022
+MSE: 0.8817
+R²: -0.2544
            True \ Pred   Paper    RockScissors
-             Paper      36      25       8
-              Rock       9      40       6
-          Scissors      10      21      31
+             Paper      32      20      17
+              Rock      10      34      11
+          Scissors       9      19      34
 ```
 
 CNN - 100 - 0.01 Weight Decay
 
 ```
-Test accuracy: 59.68%
-Weighted Precision: 0.6087
-Weighted Recall: 0.5968
-Weighted F1-Score: 0.5962
-MAE: 0.5323
-MSE: 0.7903
-R²: -0.1244
+Test accuracy: 62.90%
+Weighted Precision: 0.6615
+Weighted Recall: 0.6290
+Weighted F1-Score: 0.6287
+MAE: 0.4624
+MSE: 0.6452
+R²: 0.0821
            True \ Pred   Paper    RockScissors
-             Paper      38      19      12
-              Rock      10      39       6
-          Scissors      12      16      34
+             Paper      41      19       9
+              Rock       6      44       5
+          Scissors       8      22      32
 ```
 
 Hybrid - 50 - 0.001 Weight Decay
 
 ```
-Test accuracy: 66.13%
-Weighted Precision: 0.7144
-Weighted Recall: 0.6613
-Weighted F1-Score: 0.6591
-MAE: 0.4194
-MSE: 0.5806
-R²: 0.1739
+Test accuracy: 66.67%
+Weighted Precision: 0.6838
+Weighted Recall: 0.6667
+Weighted F1-Score: 0.6700
+MAE: 0.4086
+MSE: 0.5591
+R²: 0.2045
            True \ Pred   Paper    RockScissors
-             Paper      47      19       3
-              Rock       8      46       1
-          Scissors      12      20      30
+             Paper      44      17       8
+              Rock       6      38      11
+          Scissors       6      14      42
 ```
 
 Hybrid - 100 - 0.001 Weight Decay
 
 ```
-Test accuracy: 70.97%
-Weighted Precision: 0.7176
-Weighted Recall: 0.7097
-Weighted F1-Score: 0.7092
-MAE: 0.3925
+Test accuracy: 68.82%
+Weighted Precision: 0.7031
+Weighted Recall: 0.6882
+Weighted F1-Score: 0.6882
+MAE: 0.3978
+MSE: 0.5699
+R²: 0.1892
+           True \ Pred   Paper    RockScissors
+             Paper      49      12       8
+              Rock       7      43       5
+          Scissors       8      18      36
+```
+
+Hybrid - 50 - 0.01 Weight Decay
+
+```
+Test accuracy: 61.29%
+Weighted Precision: 0.6646
+Weighted Recall: 0.6129
+Weighted F1-Score: 0.6161
+MAE: 0.4570
 MSE: 0.5968
 R²: 0.1510
            True \ Pred   Paper    RockScissors
-             Paper      50      11       8
-              Rock       9      43       3
-          Scissors      11      12      39
+             Paper      35      26       8
+              Rock       4      42       9
+          Scissors       5      20      37
 ```
 
 Hybrid - 100 - 0.01 Weight Decay
 
 ```
-Test accuracy: 70.97%
-Weighted Precision: 0.7304
-Weighted Recall: 0.7097
-Weighted F1-Score: 0.7068
-MAE: 0.3763
-MSE: 0.5484
-R²: 0.2198
+Test accuracy: 69.35%
+Weighted Precision: 0.7111
+Weighted Recall: 0.6935
+Weighted F1-Score: 0.6956
+MAE: 0.3817
+MSE: 0.5323
+R²: 0.2428
            True \ Pred   Paper    RockScissors
-             Paper      54      11       4
-              Rock       8      44       3
-          Scissors      12      16      34
+             Paper      44      17       8
+              Rock       6      42       7
+          Scissors       6      13      43
 ```
 
