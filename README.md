@@ -38,7 +38,7 @@ python dataframe_plotting.py --data $DATA --plot
 
 where `$DATA` is the path to the directory full of `*.csv` files.
 
-## Results
+## Results - Midterm
 
 ### Non-Augmented
 
@@ -87,6 +87,18 @@ scissors_front_3_wade_jpeg.rf.fb2837d8e57c70ee4840f8eb2c68ebe5.jpg: Paper (90.27
 scissors_front_4_huggins_jpeg.rf.a950219a42a65899b045106d42143332.jpg: Paper (79.73%)
 ```
 
+## Results - Final
+
+### Non-Augmented
+
+| Model | Epochs | Weight Decay | Test Accuracy | Precision | Recall | F1-Score | MAE | MSE | RMSE | $R^2$ |
+| -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
+| `SimpleCNN` | 50 | $0.01$ | $99.54$% | $0.9955$ | $0.9954$ | $0.9954$ | $0.0091$ | $0.0183$ | $0.1353$ | $0.9726$ |
+| `SimpleCNN` | 100 | $0.01$ | $99.09$% | $0.9911$ | $0.9909$ | $0.9909$ | $0.0091$ | $0.0091$ | $0.0954$ | $0.9863$ |
+| `CNN-Transformer Hybrid` | 50 | $0.01$ | $98.63$% | $0.9869$ | $0.9863$ | $0.9863$ | $0.0274$ | $0.0548$ | $0.2341$ | $0.9117$ |
+| `CNN-Transformer Hybrid` | 100 | $0.01$ | $99.54$% | $0.9955$ | $0.9954$ | $0.9954$ | $0.0091$ | $0.0183$ | $0.1353$ | $0.9726$ |
+| `CNN-Transformer Hybrid` | 50 | $0.001$ | $100$% | $1$ | $1$ | $1$ | $0$ | $0$ | $0$ | $1$ |
+| `CNN-Transformer Hybrid` | 100 | $0.001$ | $100$% | $1$ | $1$ | $1$ | $0$ | $0$ | $0$ | $1$ |
 
 ## References
 
@@ -114,100 +126,4 @@ scissors_front_4_huggins_jpeg.rf.a950219a42a65899b045106d42143332.jpg: Paper (79
 * [https://www.kaggle.com/datasets/drgfreeman/rockpaperscissors](https://www.kaggle.com/datasets/drgfreeman/rockpaperscissors)
 
 1.15 seconds per epoch
-
-CNN - 50 - Weight Decay: 0.01
-
-```
-Test accuracy: 99.54%
-Weighted Precision: 0.9955
-Weighted Recall: 0.9954
-Weighted F1-Score: 0.9954
-MAE: 0.0091
-MSE: 0.0183
-R²: 0.9726
-           True \ Pred   Paper    RockScissors
-             Paper      70       0       0
-              Rock       0      73       0
-          Scissors       1       0      75
-```
-
-CNN - 100 - Weight Decay: 0.01
-
-```
-Test accuracy: 99.09%
-Weighted Precision: 0.9911
-Weighted Recall: 0.9909
-Weighted F1-Score: 0.9909
-MAE: 0.0091
-MSE: 0.0091
-R²: 0.9863
-           True \ Pred   Paper    RockScissors
-             Paper      69       1       0
-              Rock       0      73       0
-          Scissors       0       1      75
-```
-
-Hybrid - 50 - Weight Decay: 0.01
-
-```
-Test accuracy: 98.63%
-Weighted Precision: 0.9869
-Weighted Recall: 0.9863
-Weighted F1-Score: 0.9863
-MAE: 0.0274
-MSE: 0.0548
-R²: 0.9177
-           True \ Pred   Paper    RockScissors
-             Paper      70       0       0
-              Rock       0      73       0
-          Scissors       3       0      73
-```
-
-Hybrid - 100 - Weight Decay: 0.01
-
-```
-Test accuracy: 99.54%
-Weighted Precision: 0.9955
-Weighted Recall: 0.9954
-Weighted F1-Score: 0.9954
-MAE: 0.0091
-MSE: 0.0183
-R²: 0.9726
-           True \ Pred   Paper    RockScissors
-             Paper      69       0       1
-              Rock       0      73       0
-          Scissors       0       0      76
-```
-
-Hybrid - 50 - Weight Decay: 0.001
-
-```
-Test accuracy: 100.00%
-Weighted Precision: 1.0000
-Weighted Recall: 1.0000
-Weighted F1-Score: 1.0000
-MAE: 0.0000
-MSE: 0.0000
-R²: 1.0000
-           True \ Pred   Paper    RockScissors
-             Paper      70       0       0
-              Rock       0      73       0
-          Scissors       0       0      76
-```
-
-Hybrid - 100 - Weight Decay: 0.001
-
-```
-Test accuracy: 100.00%
-Weighted Precision: 1.0000
-Weighted Recall: 1.0000
-Weighted F1-Score: 1.0000
-MAE: 0.0000
-MSE: 0.0000
-R²: 1.0000
-           True \ Pred   Paper    RockScissors
-             Paper      70       0       0
-              Rock       0      73       0
-          Scissors       0       0      76
-```
 
